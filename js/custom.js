@@ -131,7 +131,17 @@
                         $('#submit').removeAttr('disabled');
                         if (data.match('success') != null) $('#contactform').slideUp('slow');
                     }
-                );
+                ).fail(function(xhr) {
+                    var text = (xhr.responseText || '').replace(/<[^>]*>/g, ' ').trim();
+                    if (!text) text = 'Something went wrong. Please try again later.';
+                    document.getElementById('message').innerHTML =
+                        '<div class="error_message">' + $('<div>').text(text).html() + '</div>';
+                    $('#message').slideDown('slow');
+                    $('#contactform img.loader').fadeOut('slow', function() {
+                        $(this).remove();
+                    });
+                    $('#submit').removeAttr('disabled');
+                });
             });
             return false;
         });
