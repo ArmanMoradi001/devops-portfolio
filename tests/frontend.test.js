@@ -70,7 +70,12 @@ test('contact form exposes the fields the handler reads', () => {
 
 test('backend keeps configuration out of source', () => {
   const php = read('contact.php');
-  assert.match(php, /getenv\(\s*['"]CONTACT_EMAIL/);
+  assert.match(php, /\bgetenv\s*\(/, 'handler must read environment variables');
+  assert.match(
+    php,
+    /qc_config\s*\(\s*['"]CONTACT_EMAIL['"]\s*\)/,
+    'recipient must come from the CONTACT_EMAIL environment variable',
+  );
   assert.doesNotMatch(php, /example@yourdomain\.com/);
   assert.doesNotMatch(php, /^\s*(?:if\s*\()?\s*get_magic_quotes_gpc\s*\(/m);
 });
