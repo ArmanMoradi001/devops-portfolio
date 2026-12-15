@@ -1,0 +1,12 @@
+{
+  "name": "quickcloud-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependency-free test suite for the QuickCloud static site and contact endpoint",
+  "scripts": {
+    "test:frontend": "node --test tests/frontend.test.js",
+    "test:php": "php tests/contact_cli_test.php",
+    "test:backend": "node --test tests/backend.test.js",
+    "test": "npm run test:frontend && npm run test:php && npm run test:backend"
+  }
+}
