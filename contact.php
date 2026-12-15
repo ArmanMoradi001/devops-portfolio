@@ -1,90 +1,140 @@
 <?php
+/**
+ * QuickCloud contact form endpoint.
+ *
+ * Design notes:
+ *  - PHP 7.4+ and 8.x compatible (get_magic_quotes_gpc() was removed in PHP 8.0).
+ *  - Every deployment setting comes from the environment, never from source.
+ *  - Responses are HTML fragments consumed by js/custom.js.
+ */
 
-if(!$_POST) exit;
+declare(strict_types=1);
 
-// Email address verification, do not edit.
-function isEmail($email) {
-	return(preg_match("/^[-_.[:alnum:]]+@((([[:alnum:]]|[[:alnum:]][[:alnum:]-]*[[:alnum:]])\.)+(ad|ae|aero|af|ag|ai|al|am|an|ao|aq|ar|arpa|as|at|au|aw|az|ba|bb|bd|be|bf|bg|bh|bi|biz|bj|bm|bn|bo|br|bs|bt|bv|bw|by|bz|ca|cc|cd|cf|cg|ch|ci|ck|cl|cm|cn|co|com|coop|cr|cs|cu|cv|cx|cy|cz|de|dj|dk|dm|do|dz|ec|edu|ee|eg|eh|er|es|et|eu|fi|fj|fk|fm|fo|fr|ga|gb|gd|ge|gf|gh|gi|gl|gm|gn|gov|gp|gq|gr|gs|gt|gu|gw|gy|hk|hm|hn|hr|ht|hu|id|ie|il|in|info|int|io|iq|ir|is|it|jm|jo|jp|ke|kg|kh|ki|km|kn|kp|kr|kw|ky|kz|la|lb|lc|li|lk|lr|ls|lt|lu|lv|ly|ma|mc|md|me|mg|mh|mil|mk|ml|mm|mn|mo|mp|mq|mr|ms|mt|mu|museum|mv|mw|mx|my|mz|na|name|nc|ne|net|nf|ng|ni|nl|no|np|nr|nt|nu|nz|om|org|pa|pe|pf|pg|ph|pk|pl|pm|pn|pr|pro|ps|pt|pw|py|qa|re|ro|ru|rw|sa|sb|sc|sd|se|sg|sh|si|sj|sk|sl|sm|sn|so|sr|st|su|sv|sy|sz|tc|td|tf|tg|th|tj|tk|tm|tn|to|tp|tr|tt|tv|tw|tz|ua|ug|uk|um|us|uy|uz|va|vc|ve|vg|vi|vn|vu|wf|ws|ye|yt|yu|za|zm|zw)$|(([0-9][0-9]?|[0-1][0-9][0-9]|[2][0-4][0-9]|[2][5][0-5])\.){3}([0-9][0-9]?|[0-1][0-9][0-9]|[2][0-4][0-9]|[2][5][0-5]))$/i",$email));
+/**
+ * Strip CR/LF/NUL (header-injection vectors) and surrounding whitespace.
+ */
+function qc_clean($value): string
+{
+    if (!is_string($value)) {
+        return '';
+    }
+    return trim(str_replace(["\r", "\n", "\0"], '', $value));
 }
 
-if (!defined("PHP_EOL")) define("PHP_EOL", "\r\n");
-
-$first_name     = $_POST['first_name'];
-$last_name     = $_POST['last_name'];
-$email    = $_POST['email'];
-$phone   = $_POST['phone'];
-$select_price   = $_POST['select_price'];
-$select_service   = $_POST['select_service'];
-$subject  = $_POST['subject'];
-$comments = $_POST['comments'];
-$verify   = $_POST['verify'];
-
-if(trim($first_name) == '') {
-	echo '<div class="error_message">Attention! You must enter your name.</div>';
-	exit();
-}  else if(trim($email) == '') {
-	echo '<div class="error_message">Attention! Please enter a valid email address.</div>';
-	exit();
-} else if(!isEmail($email)) {
-	echo '<div class="error_message">Attention! You have enter an invalid e-mail address, try again.</div>';
-	exit();
+/**
+ * Read configuration from the environment with a safe fallback.
+ */
+function qc_config(string $name, string $default = ''): string
+{
+    $value = getenv($name);
+    return ($value === false || $value === '') ? $default : qc_clean($value);
 }
 
-if(trim($comments) == '') {
-	echo '<div class="error_message">Attention! Please enter your message.</div>';
-	exit();
+/**
+ * Emit an error fragment with an honest HTTP status code.
+ */
+function qc_fail(string $message, int $status = 400): void
+{
+    http_response_code($status);
+    echo '<div class="error_message">' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</div>';
+    exit;
 }
 
-if(get_magic_quotes_gpc()) {
-	$comments = stripslashes($comments);
+/**
+ * Emit the success fragment. The id="success_page" marker is asserted by js/custom.js.
+ */
+function qc_success(string $name): void
+{
+    $safe = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    echo "<fieldset><div id='success_page'>";
+    echo '<h1>Email Sent Successfully.</h1>';
+    echo "<p>Thank you <strong>{$safe}</strong>, your message has been submitted to us.</p>";
+    echo '</div></fieldset>';
+    exit;
 }
 
-
-// Configuration option.
-// Enter the email address that you want to emails to be sent to.
-// Example $address = "joe.doe@yourdomain.com";
-
-//$address = "example@themeforest.net";
-$address = "example@yourdomain.com";
-
-
-// Configuration option.
-// i.e. The standard subject will appear as, "You've been contacted by John Doe."
-
-// Example, $e_subject = '$name . ' has contacted you via Your Website.';
-
-$e_subject = 'You\'ve been contacted by ' . $first_name . '.';
-
-
-// Configuration option.
-// You can change this if you feel that you need to.
-// Developers, you may wish to add more fields to the form, in which case you must be sure to add them here.
-
-$e_body = "You have been contacted by $first_name. $first_name selected service of $select_service, their additional message is as follows. Customer max budge is $select_price, for this project." . PHP_EOL . PHP_EOL;
-$e_content = "\"$comments\"" . PHP_EOL . PHP_EOL;
-$e_reply = "You can contact $first_name via email, $email or via phone $phone";
-
-$msg = wordwrap( $e_body . $e_content . $e_reply, 70 );
-
-$headers = "From: $email" . PHP_EOL;
-$headers .= "Reply-To: $email" . PHP_EOL;
-$headers .= "MIME-Version: 1.0" . PHP_EOL;
-$headers .= "Content-type: text/plain; charset=utf-8" . PHP_EOL;
-$headers .= "Content-Transfer-Encoding: quoted-printable" . PHP_EOL;
-
-if(mail($address, $e_subject, $msg, $headers)) {
-
-	// Email has sent successfully, echo a success page.
-
-	echo "<fieldset>";
-	echo "<div id='success_page'>";
-	echo "<h1>Email Sent Successfully.</h1>";
-	echo "<p>Thank you <strong>$first_name</strong>, your message has been submitted to us.</p>";
-	echo "</div>";
-	echo "</fieldset>";
-
-} else {
-
-	echo 'ERROR!';
-
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    header('Allow: POST');
+    qc_fail('Attention! This endpoint accepts POST requests only.', 405);
 }
+
+if (empty($_POST)) {
+    qc_fail('Attention! No form data was submitted.', 400);
+}
+
+// --- Input -----------------------------------------------------------------
+$first_name = qc_clean($_POST['first_name'] ?? '');
+$last_name  = qc_clean($_POST['last_name'] ?? '');
+$email      = qc_clean($_POST['email'] ?? '');
+$phone      = qc_clean($_POST['phone'] ?? '');
+$service    = qc_clean($_POST['select_service'] ?? '');
+$budget     = qc_clean($_POST['select_price'] ?? '');
+$comments   = qc_clean($_POST['comments'] ?? '');
+$verify     = qc_clean($_POST['verify'] ?? '');
+
+// Honeypot: hidden field that real users never fill. Stay silent for bots.
+if ($verify !== '') {
+    qc_success($first_name);
+}
+
+// --- Validation ------------------------------------------------------------
+if ($first_name === '') {
+    qc_fail('Attention! You must enter your name.');
+}
+if (strlen($first_name) > 100 || strlen($comments) > 5000) {
+    qc_fail('Attention! Your submission is too long.');
+}
+if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+    qc_fail('Attention! Please enter a valid email address.');
+}
+if ($comments === '') {
+    qc_fail('Attention! Please enter your message.');
+}
+
+// --- Configuration ---------------------------------------------------------
+$recipient = qc_config('CONTACT_EMAIL');
+$from      = qc_config('CONTACT_FROM', 'no-reply@quickcloud.local');
+$prefix    = qc_config('CONTACT_SUBJECT_PREFIX', 'QuickCloud');
+
+if (filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+    error_log('[contact] CONTACT_EMAIL is missing or invalid; refusing to send.');
+    qc_fail('Attention! The contact service is not configured. Please try again later.', 503);
+}
+if (filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
+    $from = 'no-reply@quickcloud.local';
+}
+
+// --- Message ---------------------------------------------------------------
+$subject = $prefix . ': message from ' . $first_name;
+
+$body  = 'You have been contacted by ' . $first_name . ' ' . $last_name . '.' . PHP_EOL;
+$body .= 'Service: ' . ($service !== '' ? $service : 'not specified') . PHP_EOL;
+$body .= 'Budget: ' . ($budget !== '' ? $budget : 'not specified') . PHP_EOL;
+$body .= PHP_EOL . 'Message:' . PHP_EOL . $comments . PHP_EOL . PHP_EOL;
+$body .= 'Reply to: ' . $email . ($phone !== '' ? ' / phone: ' . $phone : '') . PHP_EOL;
+$body  = wordwrap($body, 70);
+
+// All values above have been stripped of CR/LF, so headers cannot be injected.
+$headers = implode("\r\n", [
+    'From: ' . $from,
+    'Reply-To: ' . $email,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+]);
+
+// --- Delivery --------------------------------------------------------------
+$sent = false;
+try {
+    $sent = mail($recipient, $subject, $body, $headers);
+} catch (Throwable $e) {
+    error_log('[contact] mail() exception: ' . $e->getMessage());
+}
+
+if ($sent !== true) {
+    error_log('[contact] Failed to deliver message from ' . $email . ' to ' . $recipient);
+    qc_fail('Attention! We could not send your message right now. Please try again later.', 503);
+}
+
+error_log('[contact] Message delivered from ' . $email);
+qc_success($first_name);
