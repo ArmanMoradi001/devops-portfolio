@@ -1,0 +1,43 @@
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Documentation
+*.md
+
+# Docker files
+docker-compose*
+
+
+# Editor and IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dependencies and temporary files
+node_modules/
+npm-debug.log*
+coverage/
+dist/
+
+
+# Tests
+tests/
+
+# Build output
+out/
