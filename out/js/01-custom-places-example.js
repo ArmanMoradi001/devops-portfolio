@@ -1,0 +1,1 @@
+function runExample3(){$("#custom-places").mapsed({showOnLoad:[{autoShow:!0,canEdit:!1,lat:53.798823,lng:-1.5426760000000286,name:"Hostcloud Offce 1",street:"Over the rainbow, Up high way",userData:99},{autoShow:!0,lat:53.79,lng:-1.5426760000000286,name:"Hostcloud Offce 2",street:"Over the rainbow, Up high way",userData:99}]})}$(document).ready((function(){runExample3()}));
