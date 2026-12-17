@@ -20,3 +20,5 @@ node_modules/
 dist/
 build/
 *.tmp
+
+roadmap.md
