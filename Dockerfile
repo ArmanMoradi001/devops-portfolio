@@ -25,6 +25,8 @@ FROM nginx:1.27-alpine AS production
 # Copy the generated website from the build stage
 COPY --from=build /app/out/site/ /usr/share/nginx/html/
 
+COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
+
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
