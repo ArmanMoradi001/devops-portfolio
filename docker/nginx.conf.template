@@ -39,11 +39,10 @@ server {
 
     # Execute PHP through PHP-FPM
     location ~ \.php$ {
-        try_files $uri =404;
-
         include fastcgi_params;
 
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        # The PHP image keeps contact.php here (not in the nginx image).
+        fastcgi_param SCRIPT_FILENAME /var/www/html$fastcgi_script_name;
 
         fastcgi_pass php:9000;
     }
