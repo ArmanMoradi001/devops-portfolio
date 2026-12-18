@@ -1,8 +1,41 @@
-version: '5.8'
+
 
 services:
+
+  # =================================
+  # Nginx web application
+  # =================================
   web:
     build: .
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     restart: unless-stopped
+
+    environment:
+      SERVER_NAME: "${SERVER_NAME:-_}"
+      NGINX_ENVSUBST_FILTER: "^(SERVER_NAME)$"
+
+    volumes:
+      - ./contact.php:/usr/share/nginx/html/contact.php:ro
+
+    depends_on:
+      - php
+
+
+  # =================================
+  # PHP-FPM application
+  # =================================
+  php:
+    image: php:8.3-fpm-alpine
+    restart: unless-stopped
+
+    volumes:
+      - ./contact.php:/usr/share/nginx/html/contact.php:ro
+
+    environment:
+      CONTACT_EMAIL: "${CONTACT_EMAIL:-}"
+      CONTACT_FROM: "${CONTACT_FROM:-no-reply@quickcloud.local}"
+      CONTACT_SUBJECT_PREFIX: "${CONTACT_SUBJECT_PREFIX:-QuickCloud}"
+
+    expose:
+      - "9000"
