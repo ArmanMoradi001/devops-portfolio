@@ -30,6 +30,8 @@ jobs:
         run: npm run test:api
       - name: Frontend/API wiring tests
         run: npm run test:frontend-api
+      - name: Hardening configuration tests
+        run: npm run test:hardening
       - name: PHP endpoint tests
         run: npm run test:php
       - name: Backend HTTP tests
