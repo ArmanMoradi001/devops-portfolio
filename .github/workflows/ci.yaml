@@ -26,6 +26,8 @@ jobs:
         run: npm run test:mail
       - name: Database configuration tests
         run: npm run test:database
+      - name: API structure tests
+        run: npm run test:api
       - name: PHP endpoint tests
         run: npm run test:php
       - name: Backend HTTP tests
