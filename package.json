@@ -10,6 +10,7 @@
     "test:mail": "node --test tests/mail.test.js",
     "test:database": "node --test tests/database.test.js",
     "test:api": "node --test tests/api.test.js",
-    "test": "npm run test:frontend && npm run test:mail && npm run test:database && npm run test:api && npm run test:php && npm run test:backend"
+    "test:frontend-api": "node --test tests/frontend-api.test.js",
+    "test": "npm run test:frontend && npm run test:frontend-api && npm run test:mail && npm run test:database && npm run test:api && npm run test:php && npm run test:backend"
   }
 }

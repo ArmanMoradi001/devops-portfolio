@@ -28,6 +28,8 @@ jobs:
         run: npm run test:database
       - name: API structure tests
         run: npm run test:api
+      - name: Frontend/API wiring tests
+        run: npm run test:frontend-api
       - name: PHP endpoint tests
         run: npm run test:php
       - name: Backend HTTP tests
