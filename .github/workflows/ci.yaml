@@ -24,6 +24,8 @@ jobs:
         run: npm run test:frontend
       - name: Mail configuration tests
         run: npm run test:mail
+      - name: Database configuration tests
+        run: npm run test:database
       - name: PHP endpoint tests
         run: npm run test:php
       - name: Backend HTTP tests
