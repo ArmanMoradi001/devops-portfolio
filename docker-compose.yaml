@@ -9,7 +9,7 @@ services:
   web:
     image: armanmoradi001/quickcloud:web-latest
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
     restart: unless-stopped
     environment:
       SERVER_NAME: "${SERVER_NAME:-_}"
