@@ -13,6 +13,7 @@ const CleanCSS = buildRequire("clean-css");
 const { minify: minifyJS } = buildRequire("terser");
 
 const ROOT = path.resolve(__dirname, "..");
+const SITE_ROOT = path.join(ROOT, "site");
 const OUTPUT_ROOT = path.join(ROOT, "out");
 const OUT = path.join(OUTPUT_ROOT, "site");
 
@@ -49,7 +50,7 @@ async function writeFile(relativePath, content) {
 }
 
 async function buildHTML() {
-  const entries = await fs.readdir(ROOT, {
+  const entries = await fs.readdir(SITE_ROOT, {
     withFileTypes: true
   });
 
@@ -58,7 +59,7 @@ async function buildHTML() {
   );
 
   for (const file of htmlFiles) {
-    const source = path.join(ROOT, file.name);
+    const source = path.join(SITE_ROOT, file.name);
     const content = await fs.readFile(source, "utf8");
 
     const result = await minifyHTML(content, {
@@ -77,7 +78,7 @@ async function buildHTML() {
 }
 
 async function buildCSS() {
-  const files = await getFiles(path.join(ROOT, "css"));
+  const files = await getFiles(path.join(SITE_ROOT, "css"));
 
   const cleanCSS = new CleanCSS({
     level: 2
@@ -93,7 +94,7 @@ async function buildCSS() {
       throw new Error(result.errors.join("\n"));
     }
 
-    const relativePath = path.relative(ROOT, file);
+    const relativePath = path.relative(SITE_ROOT, file);
 
     await writeFile(relativePath, result.styles);
 
@@ -101,7 +102,7 @@ async function buildCSS() {
   }
 
   // Root-level stylesheet
-  const rootCSS = path.join(ROOT, "style.css");
+  const rootCSS = path.join(SITE_ROOT, "style.css");
 
   try {
     const content = await fs.readFile(rootCSS, "utf8");
@@ -120,7 +121,7 @@ async function buildCSS() {
 }
 
 async function buildJS() {
-  const files = await getFiles(path.join(ROOT, "js"));
+  const files = await getFiles(path.join(SITE_ROOT, "js"));
 
   for (const file of files) {
     if (!file.endsWith(".js")) continue;
@@ -133,7 +134,7 @@ async function buildJS() {
       throw new Error(`JavaScript minification failed: ${file}`);
     }
 
-    const relativePath = path.relative(ROOT, file);
+    const relativePath = path.relative(SITE_ROOT, file);
 
     await writeFile(relativePath, result.code);
 
@@ -143,7 +144,7 @@ async function buildJS() {
 
 async function copyAssets() {
   for (const directory of ["images", "fonts"]) {
-    const source = path.join(ROOT, directory);
+    const source = path.join(SITE_ROOT, directory);
 
     await fs.access(source);
 
