@@ -210,6 +210,25 @@
                         </form>
                     </div>
                 </div><!-- end col -->
+            </div><!-- end row -->
+
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <div class="contact_form">
+                        <h3>Visitor comments</h3>
+                        <div id="userCommentList"></div>
+                        <form id="commentForm">
+                            <div class="form-group">
+                                <textarea class="form-control" id="commentBody" rows="3" placeholder="Write a comment (login required)" required maxlength="2000"></textarea>
+                            </div>
+                            <div id="commentMessage"></div>
+                            <button type="submit" class="btn btn-light btn-radius btn-brd grd1">Post comment</button>
+                        </form>
+                    </div>
+                </div>
+            </div><!-- end row -->
+
+            <div class="row">
 				<div class="col-xl-6 col-md-12 col-sm-12">
 					<div class="map-box">
 						<div id="custom-places" class="small-map"></div>
@@ -323,6 +342,7 @@
 	<script src="js/01-custom-places-example.js"></script>
     <!-- ALL PLUGINS -->
     <script src="js/custom.js"></script>
+    <script src="js/api.js"></script>
 
 </body>
 </html>
