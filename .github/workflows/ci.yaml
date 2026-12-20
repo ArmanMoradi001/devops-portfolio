@@ -22,6 +22,8 @@ jobs:
           php-version: '8.3'
       - name: Frontend tests
         run: npm run test:frontend
+      - name: Mail configuration tests
+        run: npm run test:mail
       - name: PHP endpoint tests
         run: npm run test:php
       - name: Backend HTTP tests

@@ -7,6 +7,7 @@
     "test:frontend": "node --test tests/frontend.test.js",
     "test:php": "php tests/contact_cli_test.php",
     "test:backend": "node --test tests/backend.test.js",
-    "test": "npm run test:frontend && npm run test:php && npm run test:backend"
+    "test:mail": "node --test tests/mail.test.js",
+    "test": "npm run test:frontend && npm run test:mail && npm run test:php && npm run test:backend"
   }
 }
