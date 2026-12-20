@@ -10,8 +10,8 @@ RUN chmod +x /usr/local/bin/php-entrypoint.sh
 WORKDIR /var/www/html
 
 # Copy contact endpoint and JSON API
-COPY contact.php ./contact.php
-COPY api/ ./api/
+COPY backend/contact.php ./contact.php
+COPY backend/api/ ./api/
 
 EXPOSE 9000
 

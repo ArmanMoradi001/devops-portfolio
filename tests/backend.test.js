@@ -22,7 +22,7 @@ before(async () => {
   server = spawn('php', [
     '-d', 'sendmail_path=/bin/true', // mail() stub: always succeeds
     '-S', `127.0.0.1:${port}`,
-    '-t', root,
+    path.join(root, 'tests/php-router.php'),
   ], {
     cwd: root,
     env: {

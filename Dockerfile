@@ -11,7 +11,8 @@ COPY build/package*.json ./build/
 RUN npm ci --prefix build
 
 # Copy project source code
-COPY . .
+COPY site/ ./site/
+COPY scripts/build.js ./scripts/build.js
 
 # Generate the production website
 RUN node scripts/build.js

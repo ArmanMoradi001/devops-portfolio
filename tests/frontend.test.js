@@ -10,11 +10,12 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
+const site = path.join(root, 'site');
 const pages = [
   'index.html', 'about.html', 'features.html',
   'pricing.html', 'hosting.html', 'domain.html', 'contact.html',
 ];
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const read = (file) => fs.readFileSync(path.join(site, file), 'utf8');
 
 /** Extract local src/href references, ignoring external/fragment/data URLs. */
 function localRefs(html) {
@@ -40,8 +41,11 @@ test('all pages exist and declare the QuickCloud title', () => {
 test('every local asset and internal page link resolves', () => {
   for (const page of pages) {
     for (const ref of localRefs(read(page))) {
+      const target = ref === 'contact.php'
+        ? path.join(root, 'backend/contact.php')
+        : path.join(site, ref);
       assert.ok(
-        fs.existsSync(path.join(root, ref)),
+        fs.existsSync(target),
         `${page} references missing file: ${ref}`,
       );
     }
@@ -49,12 +53,12 @@ test('every local asset and internal page link resolves', () => {
 });
 
 test('no hardcoded Google Maps API key is committed', () => {
-  const sources = fs.readdirSync(root).filter((f) => /\.(?:html|php)$/.test(f));
+  const sources = [...pages.map((f) => path.join(site, f)), path.join(root, 'backend/contact.php')];
   for (const file of sources) {
     assert.doesNotMatch(
-      read(file),
+      fs.readFileSync(file, 'utf8'),
       /AIza[0-9A-Za-z_-]{20,}/,
-      `possible live API key in ${file}`,
+      `possible live API key in ${path.basename(file)}`,
     );
   }
 });
@@ -69,7 +73,7 @@ test('contact form exposes the fields the handler reads', () => {
 });
 
 test('backend keeps configuration out of source', () => {
-  const php = read('contact.php');
+  const php = fs.readFileSync(path.join(root, 'backend/contact.php'), 'utf8');
   assert.match(php, /\bgetenv\s*\(/, 'handler must read environment variables');
   assert.match(
     php,
@@ -81,7 +85,7 @@ test('backend keeps configuration out of source', () => {
 });
 
 test('all JavaScript files parse cleanly', () => {
-  const dir = path.join(root, 'js');
+  const dir = path.join(site, 'js');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
   assert.ok(files.length > 0, 'no JS files found');
   for (const file of files) {

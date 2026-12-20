@@ -13,31 +13,32 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 test('PHP image has PostgreSQL support and ships the API files', () => {
   const dockerfile = read('Dockerfile.php');
   assert.match(dockerfile, /pdo_pgsql/);
-  assert.match(dockerfile, /COPY api\//);
+  assert.match(dockerfile, /COPY backend\/api\//);
+  assert.match(dockerfile, /COPY backend\/contact\.php/);
 });
 
 test('API endpoints exist', () => {
   for (const file of ['db.php', 'register.php', 'login.php', 'comments.php', 'logout.php']) {
-    assert.ok(fs.existsSync(path.join(root, 'api', file)), `missing api/${file}`);
+    assert.ok(fs.existsSync(path.join(root, 'backend', 'api', file)), `missing backend/api/${file}`);
   }
 });
 
 test('queries use prepared statements and passwords are hashed', () => {
-  const db = read('api/db.php');
+  const db = read('backend/api/db.php');
   assert.match(db, /new PDO/);
   assert.doesNotMatch(db, /\$pdo->query\(\s*['"].*\$_/);
 
-  const register = read('api/register.php');
+  const register = read('backend/api/register.php');
   assert.match(register, /password_hash\(/);
   assert.match(register, /\$pdo->prepare\(/);
 
-  const login = read('api/login.php');
+  const login = read('backend/api/login.php');
   assert.match(login, /password_verify\(/);
   assert.match(login, /\$pdo->prepare\(/);
 });
 
 test('database schema defines users and comments tables', () => {
-  const sql = read('db/init.sql');
+  const sql = read('backend/db/init.sql');
   assert.match(sql, /CREATE TABLE IF NOT EXISTS users/);
   assert.match(sql, /CREATE TABLE IF NOT EXISTS comments/);
   assert.match(sql, /REFERENCES users\(id\)/);

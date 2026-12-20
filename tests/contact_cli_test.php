@@ -10,7 +10,7 @@
 declare(strict_types=1);
 
 $php     = getenv('PHP_BIN') ?: 'php';
-$handler = __DIR__ . '/../contact.php';
+$handler = __DIR__ . '/../backend/contact.php';
 $passed  = 0;
 $failed  = 0;
 
