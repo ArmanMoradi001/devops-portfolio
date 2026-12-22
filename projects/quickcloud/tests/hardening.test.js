@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
+const repositoryRoot = path.resolve(root, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('every application service has a health check', () => {
@@ -43,5 +44,6 @@ test('a database backup script exists and uses pg_dump', () => {
 });
 
 test('backup output is gitignored', () => {
-  assert.match(read('.gitignore'), /backups\//);
+  const gitignore = fs.readFileSync(path.join(repositoryRoot, '.gitignore'), 'utf8');
+  assert.match(gitignore, /backups\//);
 });
