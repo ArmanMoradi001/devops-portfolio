@@ -88,7 +88,10 @@ async function buildCSS() {
     if (!file.endsWith(".css")) continue;
 
     const content = await fs.readFile(file, "utf8");
-    const result = cleanCSS.minify(content);
+    // Pass the source path so CleanCSS resolves relative @imports from site/.
+    const result = cleanCSS.minify({
+      [file]: { styles: content }
+    });
 
     if (result.errors.length > 0) {
       throw new Error(result.errors.join("\n"));
@@ -106,7 +109,11 @@ async function buildCSS() {
 
   try {
     const content = await fs.readFile(rootCSS, "utf8");
-    const result = cleanCSS.minify(content);
+    // A string input loses its filesystem context, so local imports such as
+    // css/animate.css are incorrectly resolved from the process directory.
+    const result = cleanCSS.minify({
+      [rootCSS]: { styles: content }
+    });
 
     if (result.errors.length > 0) {
       throw new Error(result.errors.join("\n"));
