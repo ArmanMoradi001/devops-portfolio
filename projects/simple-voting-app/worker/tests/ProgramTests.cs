@@ -55,15 +55,15 @@ public class ProgramTests
     }
 
     [Fact]
-    public void VoteQueuePayload_MissingFields_FallBackToEmptyStrings()
+    public void VoteQueuePayload_MissingFields_DeserializeToNull()
     {
         var definition = new { vote = "", voter_id = "" };
 
         var vote = JsonConvert.DeserializeAnonymousType("{}", definition);
 
         Assert.NotNull(vote);
-        Assert.Equal("", vote.vote);
-        Assert.Equal("", vote.voter_id);
+        Assert.Null(vote.vote);
+        Assert.Null(vote.voter_id);
     }
 
     [Fact]
