@@ -40,13 +40,13 @@ function loadServer({ rows = [], queryError = null, connectFailures = 0, port = 
 
   const client = {
     query(sql, params, callback) {
-      state.queryCalls.push({ sql, params });
+      state.queryCalls.push({ sql, params: Array.from(params) });
       state.queryCallback = callback;
     },
   };
 
   function Pool(config) {
-    state.poolConfig = config;
+    state.poolConfig = { ...config };
     this.connect = function connect(callback) {
       state.connectAttempts += 1;
       const err = state.connectAttempts <= connectFailures
@@ -70,7 +70,7 @@ function loadServer({ rows = [], queryError = null, connectFailures = 0, port = 
 
   const asyncFake = {
     retry(opts, task, done) {
-      state.retryOptions = opts;
+      state.retryOptions = { ...opts };
       let remainingFailures = connectFailures;
       function next() {
         task((err, connectedClient) => {
@@ -88,13 +88,15 @@ function loadServer({ rows = [], queryError = null, connectFailures = 0, port = 
 
   const httpFake = {
     Server() {
-      return {
+      const server = {
+        address: () => ({ port: state.listenedPort }),
         listen(listenPort, callback) {
-          state.listenedPort = listenPort;
+          state.listenedPort = Number(listenPort);
           if (callback) callback();
-          return { address: () => ({ port: listenPort }) };
+          return server;
         },
       };
+      return server;
     },
   };
 
@@ -143,7 +145,7 @@ function loadServer({ rows = [], queryError = null, connectFailures = 0, port = 
   state.connectSocket = () => {
     assert.ok(state.connectionHandler, 'expected a socket.io connection handler');
     const socket = {
-      emit(event, payload) { state.welcomed.push({ event, payload }); },
+      emit(event, payload) { state.welcomed.push({ event, payload: { ...payload } }); },
       on(event, handler) { state.subscribeHandlers[event] = handler; },
       join(channel) { state.joinedChannels.push(channel); },
     };
