@@ -128,6 +128,7 @@ function loadServer({ rows = [], queryError = null, connectFailures = 0, port = 
         case 'cookie-parser': return () => () => {};
         case 'http': return httpFake;
         case 'socket.io': return socketIo;
+        case 'path': return path;
         default: throw new Error(`Unexpected require('${name}')`);
       }
     },
@@ -232,12 +233,13 @@ test('characterization: Postgres connection string is currently hardcoded', () =
   );
 });
 
-test.skip(
-  'GET / serves views/index.html',
-  { skip: 'server.js calls path.resolve without requiring path; fix server.js before enabling' },
-  () => {
-    const state = loadServer();
-    const res = { sendFile: (file) => { assert.equal(file, path.join(__dirname, '..', 'views', 'index.html')); } };
-    state.getHandlers['/']({}, res);
-  }
-);
+test('GET / serves views/index.html', () => {
+  const state = loadServer();
+  const res = {
+    sendFile: (file) => {
+      assert.equal(file, path.join(__dirname, '..', 'views', 'index.html'));
+    },
+  };
+
+  state.getHandlers['/']({}, res);
+});
