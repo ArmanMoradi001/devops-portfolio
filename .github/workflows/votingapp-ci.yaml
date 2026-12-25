@@ -1,0 +1,56 @@
+name: Voting App CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/simple-voting-app/**'
+      - '.github/workflows/votingapp-ci.yaml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'projects/simple-voting-app/**'
+      - '.github/workflows/votingapp-ci.yaml'
+
+
+permissions:
+  contents: read
+
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:  
+        working-directory: projects/simple-voting-app
+    steps: 
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install vote dependencies
+        run: pip install -r vote/requirements.txt
+      
+      - name: voting test
+        run: python -m unittest discover -s vote/tests -v
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      
+      - name: result test 
+        working-directory: projects/simple-voting-app/result
+        run: npm test
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      
+      - name: worker test
+        run: dotnet test worker/tests/Worker.Tests.csproj
